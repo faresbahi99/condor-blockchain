@@ -44,10 +44,10 @@ async function analyzeProductPerformance(productModel) {
     else if (quantitySold < 5 && stockCount > 50) classification = 'slow';
     else if (quantitySold === 0 && stockCount > 10) classification = 'dead';
     const recommendation = {
-      hot: '⏫ زيادة المخزون، زيادة التسويق',
-      slow: '🔻 خفض السعر، وقف الشراء مؤقتاً',
-      dead: '🔄 سحب المنتج أو إيقافه',
-      normal: '✅ استمرار الوضع الحالي'
+      hot: '⏫ Increase stock, increase marketing',
+      slow: '🔻 Reduce price, pause purchasing',
+      dead: '🔄 Withdraw or discontinue product',
+      normal: '✅ Maintain current situation'
     };
     return {
       productModel,
@@ -90,7 +90,7 @@ async function detectDeliveryAnomaly(orderId) {
       currentDeliveryDays: currentDeliveryTime.toFixed(1),
       avgDeliveryDays: avgDeliveryDays.toFixed(1),
       threshold: threshold.toFixed(1),
-      reason: isAnomaly ? `تسليم متأخر: ${currentDeliveryTime.toFixed(1)} يوم (المتوسط ${avgDeliveryDays.toFixed(1)})` : null
+      reason: isAnomaly ? `Late delivery: ${currentDeliveryTime.toFixed(1)} days (Average ${avgDeliveryDays.toFixed(1)})` : null
     };
   } catch (error) {
     return { isAnomaly: false, error: error.message };
@@ -98,8 +98,8 @@ async function detectDeliveryAnomaly(orderId) {
 }
 
 function sentimentAnalysis(text) {
-  const positiveWords = ['جيد', 'ممتاز', 'رائع', 'شكراً', 'ممتازة', 'جيدة', 'سعيد', 'مرضية'];
-  const negativeWords = ['سيء', 'رديء', 'مضروب', 'معيب', 'تالف', 'خطأ', 'مشكلة', 'كسر', 'عيب', 'غالي', 'متأخر', 'سيئة', 'رديئة', 'مضروبة', 'معيبة', 'تالفة', 'مشاكل', 'أخطاء'];
+  const positiveWords = ['good', 'excellent', 'great', 'thanks', 'happy', 'satisfying', 'perfect', 'awesome'];
+  const negativeWords = ['bad', 'poor', 'broken', 'defective', 'damaged', 'error', 'problem', 'flaw', 'expensive', 'late', 'issues', 'mistakes', 'terrible', 'awful'];
   const lowerText = text.toLowerCase();
   let positiveScore = 0, negativeScore = 0;
   positiveWords.forEach(word => { if (lowerText.includes(word)) positiveScore++; });
@@ -127,13 +127,13 @@ async function calculateDistributorScore(distributorId) {
     if (totalAmount > 1000000) score += 10;
     else if (totalAmount > 500000) score += 5;
     score = Math.min(100, Math.max(0, Math.round(score)));
-    let level = 'منخفض';
-    if (score >= 80) level = 'ممتاز';
-    else if (score >= 60) level = 'جيد';
-    else if (score >= 40) level = 'متوسط';
+    let level = 'Low';
+    if (score >= 80) level = 'Excellent';
+    else if (score >= 60) level = 'Good';
+    else if (score >= 40) level = 'Medium';
     return { distributorId, score, level, totalOrders, rejectedOrders, complaints };
   } catch (error) {
-    return { distributorId, score: 50, level: 'متوسط', error: error.message };
+    return { distributorId, score: 50, level: 'Medium', error: error.message };
   }
 }
 
@@ -152,15 +152,15 @@ async function suggestDynamicPrice(productModel) {
     let suggestedPrice = currentPrice, reason = '';
     if (stock < 10 && demand > 50) {
       suggestedPrice = currentPrice * 1.15;
-      reason = 'مخزون منخفض وطلب مرتفع → زيادة 15%';
+      reason = 'Low stock and high demand → 15% increase';
     } else if (stock > 100 && demand < 10) {
       suggestedPrice = currentPrice * 0.9;
-      reason = 'مخزون زائد وطلب منخفض → تخفيض 10%';
+      reason = 'Overstock and low demand → 10% decrease';
     } else if (stock < 5) {
       suggestedPrice = currentPrice * 1.2;
-      reason = 'مخزون حرج → زيادة 20%';
+      reason = 'Critical stock → 20% increase';
     } else {
-      reason = 'الأسعار مستقرة، لا حاجة للتغيير';
+      reason = 'Prices are stable, no need to change';
     }
     return {
       productModel,

@@ -6,8 +6,8 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 
-const BlockchainRecord = require('./models/BlockchainRecord');
-const { addBlockchainRecord } = require('./services/blockchain');
+// البلوكشين الجديد + شبكة P2P
+const { initializeBlockchain, startP2PNetwork } = require('./blockchain');
 
 const uploadsDir = path.join(__dirname, '../uploads');
 const pdfsDir = path.join(uploadsDir, 'pdfs');
@@ -54,37 +54,29 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
   setHeaders: (res) => {
-    res.setHeader('Access-Control-Allow-Origin', 'http://172.27.139.203:3000');
+    res.setHeader('Access-Control-Allow-Origin', 'http://localhost:3000');
   }
 }));
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/condor_buzz';
 
-// دالة لتهيئة البلوكشين بعد الاتصال بقاعدة البيانات
-async function initializeBlockchain() {
-  try {
-    const blockCount = await BlockchainRecord.countDocuments();
-    if (blockCount === 0) {
-      console.log('🌱 Initializing blockchain with Genesis block...');
-      await addBlockchainRecord('GENESIS', 'GENESIS', {
-        message: "Genesis Block - Condor Blockchain",
-        supplier: "Condor Electronics",
-        type: "GENESIS"
-      });
-      console.log('✅ Genesis block created successfully!');
-    } else {
-      console.log(`ℹ️ Blockchain already has ${blockCount} block(s).`);
-    }
-  } catch (err) {
-    console.error('❌ Blockchain initialization error:', err.message);
-  }
-}
-
 // الاتصال بقاعدة البيانات ثم تهيئة البلوكشين ثم بدء الخادم
 mongoose.connect(MONGODB_URI)
   .then(async () => {
     console.log('✅ MongoDB connected');
-    await initializeBlockchain();
+
+    // تهيئة محرك البلوكشين الحقيقي
+    try {
+      const blockchain = await initializeBlockchain();
+      app.set('blockchain', blockchain);
+      console.log('✅ Blockchain engine initialized');
+
+      // بدء شبكة P2P الموزعة
+      const p2pNode = startP2PNetwork();
+      app.set('p2pNode', p2pNode);
+    } catch (err) {
+      console.error('❌ Blockchain initialization error:', err.message);
+    }
     
     const { initWebSocket } = require('./services/websocket');
     const io = initWebSocket(server);
@@ -103,11 +95,10 @@ mongoose.connect(MONGODB_URI)
     app.use('/api/blockchain', require('./routes/blockchain.routes'));
     
     const PORT = process.env.PORT || 5000;
-    const HOST = '0.0.0.0';
+    const HOST = '127.0.0.1';
     server.listen(PORT, HOST, () => {
-      console.log(`🚀 Server running on http://${HOST}:${PORT}`);
+      console.log(`🚀 Server running on http://localhost:${PORT}`);
       console.log(`🔌 WebSocket ready`);
-      console.log(`📍 Accessible on LAN at: http://172.27.139.203:${PORT}`);
     });
   })
   .catch(err => {

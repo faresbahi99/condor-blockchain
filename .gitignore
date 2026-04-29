@@ -35,6 +35,9 @@ Thumbs.db
 mongodb-data/
 data/
 
+# Blockchain data (private keys & block files)
+blockchain-data/
+
 # uploads (media files)
 uploads/
 uploads/pdfs/

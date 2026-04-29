@@ -42,9 +42,10 @@ export default function ForgotPassword() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
-        <div className="bg-gradient-to-r from-gray-900 to-gray-700 py-6">
-          <h2 className="text-center text-3xl font-extrabold text-white">Forgot Password</h2>
-          <p className="text-center text-gray-200 text-sm mt-1">Enter your email to reset password</p>
+        <div className="bg-blue-700 py-6 text-center">
+          <img src="/condor__logo.png" alt="Condor Logo" className="h-16 mx-auto mb-2 object-contain" />
+          <h2 className="text-3xl font-extrabold text-white">Forgot Password</h2>
+          <p className="text-blue-100 text-sm mt-1">Enter your email to reset password</p>
         </div>
         <div className="p-8">
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -61,7 +62,7 @@ export default function ForgotPassword() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gray-900 text-white py-2.5 rounded-lg font-semibold hover:bg-gray-800 transition-all shadow-md disabled:opacity-50"
+              className="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold hover:bg-blue-800 transition-all shadow-md disabled:opacity-50"
             >
               {loading ? 'Sending...' : 'Send Reset Link'}
             </button>

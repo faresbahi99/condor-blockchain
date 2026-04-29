@@ -67,9 +67,13 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white rounded-lg shadow-md p-8">
-        <h1 className="text-2xl font-bold text-center mb-6">Reset Password</h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-blue-700 py-6 text-center">
+          <img src="/condor__logo.png" alt="Condor Logo" className="h-16 mx-auto mb-2 object-contain" />
+          <h1 className="text-2xl font-bold text-white">Reset Password</h1>
+        </div>
+        <div className="p-8">
+          <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">New Password</label>
             <input
@@ -93,11 +97,12 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gray-900 text-white py-2 rounded-lg hover:bg-gray-800 transition disabled:opacity-50"
+            className="w-full bg-blue-700 text-white py-2 rounded-lg hover:bg-blue-800 transition disabled:opacity-50"
           >
             {loading ? 'Resetting...' : 'Reset Password'}
           </button>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );

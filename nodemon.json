@@ -1,0 +1,11 @@
+{
+  "watch": ["api", ".env", "package.json"],
+  "ext": "js,json",
+  "ignore": [
+    "mongodb-data/*",
+    "frontend/*",
+    "data/*",
+    "uploads/*",
+    "node_modules/*"
+  ]
+}

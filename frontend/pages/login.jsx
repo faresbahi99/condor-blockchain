@@ -75,9 +75,10 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden transform transition-all duration-500 hover:scale-[1.02]">
-        <div className="bg-gradient-to-r from-gray-900 to-gray-700 py-6">
-          <h2 className="mt-4 text-center text-3xl font-extrabold text-white">Welcome Back</h2>
-          <p className="text-center text-gray-200 text-sm mt-1">Sign in to your account</p>
+        <div className="bg-blue-700 py-6 text-center">
+          <img src="/condor__logo.png" alt="Condor Logo" className="h-16 mx-auto mb-2 object-contain" />
+          <h2 className="text-3xl font-extrabold text-white">Welcome Back</h2>
+          <p className="text-blue-100 text-sm mt-1">Sign in to your account</p>
         </div>
         
         <div className="p-8">
@@ -131,7 +132,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="group relative w-full flex justify-center py-2.5 px-4 border border-transparent text-sm font-semibold rounded-lg text-white bg-gray-900 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+                className="group relative w-full flex justify-center py-2.5 px-4 border border-transparent text-sm font-semibold rounded-lg text-white bg-blue-700 hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
               >
                 {loading ? (
                   <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

@@ -1,9 +1,9 @@
-// frontend/pages/dashboard.jsx
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import { useAuth } from '../context/AuthContext';
+import DashboardLayout from '../components/layout/DashboardLayout';
 
 export default function ManagementDashboard() {
   const { user, loading } = useAuth();
@@ -32,6 +32,7 @@ export default function ManagementDashboard() {
 
   return (
     <ProtectedRoute allowedRoles={['MANAGEMENT']}>
+      <DashboardLayout>
         {/* ==================== MAIN CONTENT ==================== */}
         <main className="max-w-7xl mx-auto px-8 py-10">
           <div className="mb-10">
@@ -41,7 +42,7 @@ export default function ManagementDashboard() {
             </p>
           </div>
 
-          {/* Cards Grid - نفس الروابط والنصوص الأصلية بدون أي اختصار */}
+          {/* Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Link
               href="/management/orders"
@@ -99,6 +100,7 @@ export default function ManagementDashboard() {
             </Link>
           </div>
         </main>
+      </DashboardLayout>
     </ProtectedRoute>
   );
 }

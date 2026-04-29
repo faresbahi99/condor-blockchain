@@ -15,6 +15,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [apiError, setApiError] = useState(false);
 
   // جلب الإعدادات من الخادم
   useEffect(() => {
@@ -25,6 +26,7 @@ export default function HomePage() {
       })
       .catch(err => {
         console.error('Failed to load site settings:', err);
+        setApiError(true);
         setLoading(false);
       });
   }, []);
@@ -81,6 +83,18 @@ export default function HomePage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  if (apiError) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-center px-4">
+        <div className="text-red-500 text-5xl mb-4">⚠️</div>
+        <h2 className="text-2xl font-bold text-gray-800 mb-2">Network Error</h2>
+        <p className="text-gray-600 max-w-md">
+          Unable to connect to the backend server. Please check your IP address in <code className="bg-gray-200 px-1 rounded">.env.local</code> and make sure the server is running.
+        </p>
       </div>
     );
   }
