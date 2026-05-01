@@ -389,7 +389,6 @@ const sendPasswordResetEmail = async (to, resetUrl) => {
     </body>
     </html>
   `;
-
   const transporter = getTransporter();
 
   if (!transporter) {
