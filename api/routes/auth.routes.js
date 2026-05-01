@@ -5,27 +5,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../models/User');
 const RegistrationRequest = require('../models/RegistrationRequest');
-const nodemailer = require('nodemailer');
-
-const transporter = process.env.SMTP_USER && process.env.SMTP_PASS ? nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.gmail.com',
-  port: process.env.SMTP_PORT || 587,
-  secure: false,
-  auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-}) : null;
-
-async function sendEmail(to, subject, text) {
-  if (!transporter) {
-    console.log(`📧 [DEV] Email to ${to}: ${subject}\n${text}`);
-    return;
-  }
-  try {
-    await transporter.sendMail({ from: `"Condor Platform" <${process.env.SMTP_USER}>`, to, subject, text });
-    console.log(`✅ Email sent to ${to}`);
-  } catch (err) {
-    console.error(`❌ Email failed to ${to}:`, err.message);
-  }
-}
+const { sendPasswordResetEmail } = require('../services/emailService');
 
 // =============== التحقق من حالة طلب المستخدم ===============
 router.post('/check-request-status', async (req, res) => {
@@ -116,18 +96,42 @@ router.post('/login', async (req, res) => {
 router.post('/forgot-password', async (req, res) => {
   try {
     const { email } = req.body;
+    
+    console.log(`📧 Password reset requested for: ${email}`);
+    
     const user = await User.findOne({ email });
-    if (!user) return res.json({ success: true, message: 'If your email is registered, you will receive a reset link.' });
+    if (!user) {
+      console.log(`❌ User not found: ${email}`);
+      return res.status(404).json({ error: 'Email not found in our database.' });
+    }
+    
+    console.log(`✅ User found: ${user.name} (${user.role})`);
+    
+    // إنشاء التوكن
     const resetToken = crypto.randomBytes(32).toString('hex');
+    console.log(`🔑 Generated token: ${resetToken}`);
+    
+    // حفظ التوكن في قاعدة البيانات
     user.resetPasswordToken = resetToken;
-    user.resetPasswordExpires = Date.now() + 3600000;
+    user.resetPasswordExpires = Date.now() + 3600000; // ساعة واحدة
     await user.save();
+    
+    console.log(`💾 Token saved to database for user: ${user.email}`);
+    
+    // إنشاء رابط إعادة التعيين
     const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/reset-password?token=${resetToken}`;
-    await sendEmail(email, 'Password Reset Request', `Click the link to reset your password: ${resetUrl}\n\nThis link expires in 1 hour.`);
-    console.log(`🔗 Reset link (dev): ${resetUrl}`);
-    res.json({ success: true, message: 'If your email is registered, you will receive a reset link.' });
+    console.log(`🔗 Reset URL: ${resetUrl}`);
+    
+    // إرسال الإيميل
+    console.log(`📧 Attempting to send email to: ${email}`);
+    await sendPasswordResetEmail(email, resetUrl);
+    
+    console.log(`✅ Password reset process completed for: ${email}`);
+    res.json({ success: true, message: 'Password reset link sent to your email.' });
+    
   } catch (error) {
-    console.error(error);
+    console.error('❌ Forgot password error:', error);
+    console.error('Error stack:', error.stack);
     res.status(500).json({ error: error.message });
   }
 });
@@ -137,15 +141,34 @@ router.post('/reset-password/:token', async (req, res) => {
   try {
     const { token } = req.params;
     const { password } = req.body;
-    const user = await User.findOne({ resetPasswordToken: token, resetPasswordExpires: { $gt: Date.now() } });
-    if (!user) return res.status(400).json({ error: 'Invalid or expired token.' });
+    
+    console.log(`🔐 Reset password attempt with token: ${token.substring(0, 20)}...`);
+    
+    // البحث عن المستخدم باستخدام التوكن
+    const user = await User.findOne({ 
+      resetPasswordToken: token, 
+      resetPasswordExpires: { $gt: Date.now() } 
+    });
+    
+    if (!user) {
+      console.log(`❌ Invalid or expired token`);
+      return res.status(400).json({ error: 'Invalid or expired token.' });
+    }
+    
+    console.log(`✅ User found: ${user.email}`);
+    
+    // تشفير كلمة المرور الجديدة
     const hashedPassword = await bcrypt.hash(password, 10);
     user.password = hashedPassword;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
     await user.save();
+    
+    console.log(`✅ Password reset successfully for: ${user.email}`);
     res.json({ success: true, message: 'Password reset successfully.' });
+    
   } catch (error) {
+    console.error('❌ Reset password error:', error);
     res.status(500).json({ error: error.message });
   }
 });

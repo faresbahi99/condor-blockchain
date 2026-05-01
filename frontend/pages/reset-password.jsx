@@ -69,7 +69,7 @@ export default function ResetPassword() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
         <div className="bg-blue-700 py-6 text-center">
-          <img src="/condor__logo.png" alt="Condor Logo" className="h-16 mx-auto mb-2 object-contain" />
+          <img src="/logocsds.png" alt="Condor Logo" className="h-16 mx-auto mb-2 object-contain" />
           <h1 className="text-2xl font-bold text-white">Reset Password</h1>
         </div>
         <div className="p-8">

@@ -35,7 +35,7 @@ export default function RequestAccount() {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden transform transition-all duration-500 hover:scale-[1.02]">
         <div className="bg-blue-700 py-6 text-center">
-          <img src="/condor__logo.png" alt="Condor Logo" className="h-16 mx-auto mb-2 object-contain" />
+          <img src="/logocsds.png" alt="Condor Logo" className="h-16 mx-auto mb-2 object-contain" />
           <h2 className="text-3xl font-extrabold text-white">Request Account</h2>
           <p className="text-blue-100 text-sm mt-1">Fill the form to request access</p>
         </div>

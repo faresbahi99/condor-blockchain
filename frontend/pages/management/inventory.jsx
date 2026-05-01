@@ -145,12 +145,12 @@ export default function InventoryPage() {
       dead: 'bg-gray-300 text-gray-800',
       normal: 'bg-green-100 text-green-800'
     };
-    const labels = {
-      hot: '🔥 رائج',
-      slow: '🐢 بطيء',
-      dead: '💀 ميت',
-      normal: '✅ طبيعي'
-    };
+  const labels = {
+  hot: '🔥 trending',
+  slow: '🐢 slow',
+  dead: '💀 dead',
+  normal: '✅ normal'
+  };
     return { className: classes[classification] || 'bg-gray-100', label: labels[classification] || classification };
   };
 
